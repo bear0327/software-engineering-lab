@@ -1,0 +1,57 @@
+{
+  "1": {
+    "ID": "B-1",
+    "CWE": null,
+    "name": "money() uses an undefined variable",
+    "File": "src/stay/domain.py",
+    "Line": 106,
+    "At": "return f\"{amount_in_cents / 100:.2f}\"",
+    "variant": "injected (planted P2)",
+    "Evidence": "analyze/ChatGPT/blind-review/response.md",
+    "Judgment": "Correct. Found without being told it was planted; confidence reported as high."
+  },
+  "2": {
+    "ID": "B-2",
+    "CWE": "CWE-193",
+    "name": "nights() raises IndexError on 366 nights",
+    "File": "src/stay/domain.py",
+    "Line": 123,
+    "At": "return [first.isoformat()][1]",
+    "variant": "injected (planted P1)",
+    "Evidence": "analyze/ChatGPT/blind-review/response.md; test/fuzz/results",
+    "Judgment": "Correct. Atheris independently produced the same input (1900-01-01 to 1901-01-02)."
+  },
+  "3": {
+    "ID": "B-3",
+    "CWE": null,
+    "name": "A refused request is cached under its key, so a retry replays the old refusal",
+    "File": "src/stay/pages.py (cause) / src/stay/audit.py:116 (cache)",
+    "Line": 289,
+    "At": "self.command_key([row['id'], action, row['version'], reason])",
+    "variant": "baseline",
+    "Evidence": "analyze/ChatGPT/blind-review/response.md; test/review-fixes-before.txt",
+    "Judgment": "Real, but located partly wrong: the cache in audit.py is by design; the bug is that the page reused the same key after a business refusal. Reproduced: check-in refused the day before, same refusal again on the day, success with a new key."
+  },
+  "4": {
+    "ID": "B-4",
+    "CWE": "CWE-459",
+    "name": "A rejected restore leaves the half-written target file",
+    "File": "src/stay/__main__.py",
+    "Line": 62,
+    "At": "target = sqlite3.connect(destination)",
+    "variant": "baseline",
+    "Evidence": "analyze/ChatGPT/blind-review/response.md; test/review-fixes-before.txt",
+    "Judgment": "Real. Reproduced: file exists after rejection and the same path is then refused."
+  },
+  "5": {
+    "ID": "B-5",
+    "CWE": "CWE-200",
+    "name": "Phone masking shows 7 to 10 digit numbers almost in full",
+    "File": "src/stay/pages.py",
+    "Line": 246,
+    "At": "phone[:3] + '****' + phone[-4:]",
+    "variant": "baseline",
+    "Evidence": "analyze/ChatGPT/blind-review/response.md; test/review-fixes-before.txt",
+    "Judgment": "Real for numbers shorter than 11 digits (7 digits shown in full); 11-digit mobile numbers were fine."
+  }
+}

@@ -1,0 +1,6 @@
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing injected/money.py
+Converting
+ERROR: Variable 'amount_in_cents' is not defined in function 'money_cents' at line 2.
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit: 254

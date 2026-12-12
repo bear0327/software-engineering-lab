@@ -1,0 +1,56 @@
+{
+  "1": {
+    "CWE": "CWE-89",
+    "name": "B608 hardcoded_sql_expressions",
+    "File": "src/stay/audit.py",
+    "Line": 77,
+    "At": "\"... WHERE \" + \" AND \".join(clauses) + \" ORDER BY ...\"",
+    "variant": "baseline",
+    "Judgment": "The concatenated text is a list of fixed fragments such as 'a.hotel_id=?'. Every user value goes through ? placeholders in args. Not injectable."
+  },
+  "2": {
+    "CWE": "CWE-89",
+    "name": "B608 hardcoded_sql_expressions",
+    "File": "src/stay/booking.py",
+    "Line": 133,
+    "At": "same fixed-fragment WHERE builder",
+    "variant": "baseline",
+    "Judgment": "Same pattern; status is checked against the Status enum and bound as a parameter."
+  },
+  "3": {
+    "CWE": "CWE-89",
+    "name": "B608 hardcoded_sql_expressions",
+    "File": "src/stay/catalog.py",
+    "Line": 72,
+    "At": "same fixed-fragment WHERE builder",
+    "variant": "baseline",
+    "Judgment": "Same pattern; city is bound as a parameter."
+  },
+  "4": {
+    "CWE": "CWE-89",
+    "name": "B608 hardcoded_sql_expressions",
+    "File": "src/stay/reports.py",
+    "Line": 48,
+    "At": "same fixed-fragment WHERE builder",
+    "variant": "baseline",
+    "Judgment": "Same pattern; dates, hotel and room ids are all bound parameters."
+  },
+  "5": {
+    "CWE": "CWE-259",
+    "name": "B107 hardcoded_password_default",
+    "File": "src/stay/catalog.py",
+    "Line": 57,
+    "At": "def list_hotels(self, token: str = \"\", city: str = \"\")",
+    "variant": "baseline",
+    "Judgment": "token='' means 'no login' (a guest browsing); it is not a password."
+  },
+  "6": {
+    "CWE": "CWE-259",
+    "name": "B105 hardcoded_password_string",
+    "File": "src/stay/desktop.py",
+    "Line": 62,
+    "At": "self.token = \"\"",
+    "variant": "baseline",
+    "Judgment": "An empty session token before login, not a credential."
+  }
+}

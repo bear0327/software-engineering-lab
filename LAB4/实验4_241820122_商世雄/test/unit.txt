@@ -1,0 +1,10 @@
+python -m pytest -q tests/test_lab4_unit.py --cov=stay.domain --cov-branch --cov-report=json:C:\Users\11690\Desktop\IN-USE\软件工程\LAB4\实验4_241820122_商世雄\test\unit-coverage.json
+
+.................                                                        [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Coverage JSON written to file C:\Users\11690\Desktop\IN-USE\软件工程\LAB4\实验4_241820122_商世雄\test\unit-coverage.json
+17 passed in 0.55s
+
+Exit code: 0

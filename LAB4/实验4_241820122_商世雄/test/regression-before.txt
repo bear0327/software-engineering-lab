@@ -1,0 +1,28 @@
+python -m pytest -p no:cacheprovider -q --tb=short tests/test_lab4_regression.py -o pythonpath=
+
+FFF.                                                                     [100%]
+================================== FAILURES ===================================
+___________________ test_duplicate_room_name_is_normalized ____________________
+tests\test_lab4_regression.py:19: in test_duplicate_room_name_is_normalized
+    app.catalog.update_room(
+C:\Users\11690\AppData\Local\Temp\stay-lab4-before-trf2j35s\src\stay\catalog.py:166: in update_room
+    connection.execute(
+E   sqlite3.IntegrityError: UNIQUE constraint failed: room_type.hotel_id, room_type.name
+_________________ test_calendar_edit_targets_the_selected_row _________________
+tests\test_lab4_regression.py:47: in test_calendar_edit_targets_the_selected_row
+    assert app.catalog.calendar(token, 1, START, END)[0]["price_cents"] == 11100
+E   assert 29900 == 11100
+_____________ test_search_limit_applies_after_availability_filter _____________
+tests\test_lab4_regression.py:62: in test_search_limit_applies_after_availability_filter
+    assert [row["room_type_id"] for row in result] == [3]
+E   assert [] == [3]
+E     
+E     Right contains one more item: 3
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/test_lab4_regression.py::test_duplicate_room_name_is_normalized
+FAILED tests/test_lab4_regression.py::test_calendar_edit_targets_the_selected_row
+FAILED tests/test_lab4_regression.py::test_search_limit_applies_after_availability_filter
+3 failed, 1 passed in 16.92s
+
+Exit code: 1

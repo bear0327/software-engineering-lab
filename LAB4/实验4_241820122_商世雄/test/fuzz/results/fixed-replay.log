@@ -1,0 +1,32 @@
+INFO: Instrumenting stay
+INFO: Instrumenting stay.domain
+INFO: Instrumenting __future__
+INFO: Instrumenting hashlib
+INFO: Instrumenting _blake2
+WARNING: It looks like this module is imported by a custom loader. Atheris has experimental support for this. However, it may be incompatible with certain libraries. If you experience unusual errors or poor coverage collection, try atheris.instrument_all() instead, add enable_loader_override=False to instrument_imports(), or file an issue on GitHub.
+INFO: Instrumenting json
+INFO: Instrumenting json.decoder
+INFO: Instrumenting json.scanner
+INFO: Instrumenting json.encoder
+INFO: Instrumenting decimal
+INFO: Instrumenting numbers
+INFO: Instrumenting zoneinfo
+INFO: Instrumenting zoneinfo._tzpath
+INFO: Instrumenting sysconfig
+INFO: Instrumenting _sysconfigdata__x86_64-linux-gnu
+INFO: Instrumenting zoneinfo._common
+INFO: Instrumenting struct
+INFO: Instrumenting _struct
+INFO: Using built-in libfuzzer
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3890225583
+/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/fuzz_nights.py: Running 1 inputs 1 time(s) each.
+Running: /mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/out/injected/crash-1b91252bacda736251fee95c6e1a5d6feec8ffcf
+Executed /mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/out/injected/crash-1b91252bacda736251fee95c6e1a5d6feec8ffcf in 5 ms
+***
+*** NOTE: fuzzing was not performed, you have only
+***       executed the target code on a fixed set of inputs.
+***

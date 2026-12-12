@@ -1,0 +1,230 @@
+--- a/src/stay/__main__.py
++++ b/src/stay/__main__.py
+@@ -9,6 +9,7 @@
+ import sqlite3
+ import tempfile
+ import uuid
++from contextlib import closing
+ from datetime import timedelta
+ from pathlib import Path
+ from zoneinfo import ZoneInfo
+@@ -36,12 +37,15 @@
+         command = BookingCommand(1, start, end, 1, 2, "运行检查", "13800138000", quote["quote_id"])
+         key = uuid.uuid4().hex
+         order = app.bookings.create(customer, command, key)
+-        assert app.bookings.create(customer, command, key)["id"] == order["id"]
++        if app.bookings.create(customer, command, key)["id"] != order["id"]:
++            raise RuntimeError("相同请求标识重复提交产生了新订单")
+         confirmed = app.bookings.transition(staff, order["id"], "confirm", 1, uuid.uuid4().hex)
+         check = app.reports.diagnose(admin)
+-        assert check["ok"]
++        if not check["ok"]:
++            raise RuntimeError("自检时数据一致性检查未通过")
+         backup = app.jobs.backup(admin)
+-        assert backup["diagnostics"]["ok"]
++        if not backup["diagnostics"]["ok"]:
++            raise RuntimeError("自检时备份校验未通过")
+         return {
+             "ok": True,
+             "order_id": order["id"],
+@@ -58,20 +62,28 @@
+     if not source.is_file() or destination.exists() or source == destination:
+         raise ValueError("请选择已有备份和一个尚不存在的恢复目标，不覆盖正在使用的数据")
+     destination.parent.mkdir(parents=True, exist_ok=True)
+-    original = sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)
+-    target = sqlite3.connect(destination)
+-    try:
+-        original.backup(target)
+-        target.row_factory = sqlite3.Row
+-        if target.execute("PRAGMA user_version").fetchone()[0] != 1:
+-            raise ValueError("不是支持的酒店系统备份版本")
+-        result = ReportService.check_consistency(target)
+-        if not result["ok"]:
+-            raise ValueError("恢复后的数据一致性检查未通过")
+-        return {"ok": True, "restored_to": str(destination), "diagnostics": result}
+-    finally:
+-        original.close()
+-        target.close()
++    with tempfile.TemporaryDirectory(prefix=".stay-restore-", dir=destination.parent) as scratch:
++        staged = Path(scratch) / destination.name
++        with (
++            closing(sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)) as original,
++            closing(sqlite3.connect(staged)) as target,
++        ):
++            original.backup(target)
++            target.row_factory = sqlite3.Row
++            if target.execute("PRAGMA user_version").fetchone()[0] != 1:
++                raise ValueError("不是支持的酒店系统备份版本")
++            result = ReportService.check_consistency(target)
++            if not result["ok"]:
++                raise ValueError("恢复后的数据一致性检查未通过")
++        # Publish the closed, verified file atomically without replacing an existing target.
++        try:
++            if os.name == "nt":
++                staged.rename(destination)
++            else:
++                os.link(staged, destination)
++        except FileExistsError as error:
++            raise ValueError("恢复目标已存在，不覆盖正在使用的数据") from error
++    return {"ok": True, "restored_to": str(destination), "diagnostics": result}
+ 
+ 
+ def main() -> int:
+@@ -110,7 +122,7 @@
+ 
+         Desktop(app).mainloop()
+         return 0
+-    except (BusinessError, OSError, ValueError, sqlite3.Error) as error:
++    except (BusinessError, OSError, RuntimeError, ValueError, sqlite3.Error) as error:
+         logging.exception("Startup or verification failed")
+         if os.sys.stderr is not None:
+             print(str(error), file=os.sys.stderr)
+--- a/src/stay/catalog.py
++++ b/src/stay/catalog.py
+@@ -148,6 +148,7 @@
+         self, token: str, room_id: int, name: str, capacity: int, total: int, version: int
+     ) -> None:
+         capacity, total = positive_int(capacity, "容量", 20), positive_int(total, "房间总数")
++        name = text(name, "房型名称", 80)
+         with self.database.transaction() as connection:
+             actor = self.auth.resolve(connection, token)
+             AuthorizationPolicy.role(actor, Role.STAFF)
+@@ -165,7 +166,7 @@
+             require(conflict is None, "CONFLICT", "本酒店已有同名房型")
+             connection.execute(
+                 "UPDATE room_type SET name=?,capacity=?,total_rooms=?,version=version+1 WHERE id=?",
+-                (text(name, "房型名称", 80), capacity, total, room_id),
++                (name, capacity, total, room_id),
+             )
+             self.audit.append(
+                 connection, actor, "ROOM_UPDATE", str(room_id), scope={"hotel_id": room["hotel_id"]}
+--- a/src/stay/desktop.py
++++ b/src/stay/desktop.py
+@@ -90,6 +90,8 @@
+         try:
+             return action()
+         except BusinessError as error:
++            if self.page is not None:
++                self.page.forget_keys()
+             messagebox.showerror(
+                 "操作未完成", f"{error.message}\n\n错误代码：{error.code}", parent=self
+             )
+--- a/src/stay/domain.py
++++ b/src/stay/domain.py
+@@ -88,6 +88,15 @@
+         bool(re.fullmatch(r"[+\d][\d -]{5,28}\d", result)), "INVALID_INPUT", "联系电话格式不正确"
+     )
+     return result
++
++
++def mask_phone(value: str) -> str:
++    """Hide the middle of a phone number; short numbers must not be shown almost in full."""
++    size = len(value)
++    if size >= 11:
++        return f"{value[:3]}****{value[-4:]}"
++    edge = size // 4
++    return value[:edge] + "*" * (size - 2 * edge) + (value[-edge:] if edge else "")
+ 
+ 
+ def cents(value: Any) -> int:
+--- a/src/stay/inventory.py
++++ b/src/stay/inventory.py
+@@ -130,7 +130,7 @@
+             if room_name.strip():
+                 sql += " AND instr(r.name,?)>0"
+                 args.append(room_name.strip())
+-            for row in connection.execute(sql + " ORDER BY h.id,r.id LIMIT 200", args):
++            for row in connection.execute(sql + " ORDER BY h.id,r.id", args):
+                 item = dict(row)
+                 if start:
+                     try:
+@@ -152,6 +152,8 @@
+                     if price < minimum or (maximum is not None and price > maximum):
+                         continue
+                 result.append(item)
++                if len(result) == 200:
++                    break
+         return result
+ 
+ 
+--- a/src/stay/pages.py
++++ b/src/stay/pages.py
+@@ -17,6 +17,7 @@
+     cents,
+     digest,
+     instant,
++    mask_phone,
+     money,
+     positive_int,
+     require,
+@@ -60,6 +61,15 @@
+     def command_key(self, payload):
+         fingerprint = digest(payload)
+         return self.request_keys.setdefault(fingerprint, uuid.uuid4().hex)
++
++    def forget_keys(self):
++        """Drop reusable request keys after a business answer.
++
++        The service stores business results under their key. Reusing that key once the
++        stock, date or state may have changed would only replay the old refusal.
++        Keys are kept for infrastructure errors, where a retry must stay idempotent.
++        """
++        self.request_keys.clear()
+ 
+ 
+ class SearchPage(Page):
+@@ -97,6 +107,10 @@
+         self.request_key = uuid.uuid4().hex
+         self.refresh()
+ 
++    def forget_keys(self):
++        super().forget_keys()
++        self.last_payload = None
++
+     def refresh(self):
+         rows = self.app.pricing.search(
+             self.city.get(),
+@@ -242,8 +256,7 @@
+             f"{row['hotel_name']} / {row['room_name']}",
+             f"状态：{STATUS_NAMES[Status(row['status'])]}，版本：{row['version']}",
+             f"{row['check_in']}入住 → {row['check_out']}离店，{row['rooms']}间，{row['guests']}人",
+-            f"联系人：{row['contact_name']} / "
+-            f"{row['contact_phone'][:3]}****{row['contact_phone'][-4:]}",
++            f"联系人：{row['contact_name']} / {mask_phone(row['contact_phone'])}",
+             f"总价：¥{money(row['total_cents'])}",
+             "酒店确认截止："
+             + instant(row["expires_at"])
+@@ -463,7 +476,7 @@
+             },
+         )
+ 
+-    def apply(self, start, end, initial, version=None):
++    def apply(self, room_id, start, end, initial, version=None):
+         values = self.form(
+             "设置房量与价格",
+             [
+@@ -480,7 +493,7 @@
+         if values:
+             self.app.catalog.set_calendar(
+                 self.token,
+-                positive_int(self.room.get(), "房型编号"),
++                room_id,
+                 start,
+                 end,
+                 values["supply"],
+@@ -491,12 +504,13 @@
+             self.refresh()
+ 
+     def batch(self):
+-        self.apply(self.start.get(), self.end.get(), {})
++        room_id = positive_int(self.room.get(), "房型编号")
++        self.apply(room_id, self.start.get(), self.end.get(), {})
+ 
+     def edit(self):
+         row = self.selected(self.table)
+         end = (date.fromisoformat(row["stay_date"]) + timedelta(days=1)).isoformat()
+-        self.apply(row["stay_date"], end, row, row["version"])
++        self.apply(row["room_type_id"], row["stay_date"], end, row, row["version"])
+ 
+ 
+ class HotelsPage(Page):

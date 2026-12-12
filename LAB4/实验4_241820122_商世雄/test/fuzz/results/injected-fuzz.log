@@ -1,0 +1,60 @@
+INFO: Instrumenting stay
+INFO: Instrumenting stay.domain
+INFO: Instrumenting __future__
+INFO: Instrumenting hashlib
+INFO: Instrumenting _blake2
+WARNING: It looks like this module is imported by a custom loader. Atheris has experimental support for this. However, it may be incompatible with certain libraries. If you experience unusual errors or poor coverage collection, try atheris.instrument_all() instead, add enable_loader_override=False to instrument_imports(), or file an issue on GitHub.
+INFO: Instrumenting json
+INFO: Instrumenting json.decoder
+INFO: Instrumenting json.scanner
+INFO: Instrumenting json.encoder
+INFO: Instrumenting decimal
+INFO: Instrumenting numbers
+INFO: Instrumenting zoneinfo
+INFO: Instrumenting zoneinfo._tzpath
+INFO: Instrumenting sysconfig
+INFO: Instrumenting _sysconfigdata__x86_64-linux-gnu
+INFO: Instrumenting zoneinfo._common
+INFO: Instrumenting struct
+INFO: Instrumenting _struct
+INFO: Using built-in libfuzzer
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261212
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 4 ft: 4 corp: 1/1b exec/s: 0 rss: 49Mb
+#8	NEW    cov: 9 ft: 10 corp: 2/3b lim: 4 exec/s: 0 rss: 49Mb L: 2/2 MS: 1 InsertByte-
+#85	REDUCE cov: 9 ft: 10 corp: 2/2b lim: 4 exec/s: 0 rss: 49Mb L: 1/1 MS: 2 ChangeByte-EraseBytes-
+#303	REDUCE cov: 14 ft: 16 corp: 3/7b lim: 6 exec/s: 0 rss: 49Mb L: 5/5 MS: 3 CrossOver-InsertByte-CopyPart-
+#337	NEW    cov: 14 ft: 18 corp: 4/13b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 ShuffleBytes-ChangeByte-CopyPart-CrossOver-
+#356	NEW    cov: 14 ft: 20 corp: 5/19b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 CrossOver-ChangeByte-ChangeBit-ShuffleBytes-
+#370	NEW    cov: 14 ft: 22 corp: 6/25b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 ChangeByte-ShuffleBytes-ChangeByte-CopyPart-
+#499	NEW    cov: 14 ft: 24 corp: 7/31b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 InsertByte-ChangeBinInt-ShuffleBytes-ChangeBinInt-
+#535	NEW    cov: 14 ft: 26 corp: 8/36b lim: 6 exec/s: 0 rss: 49Mb L: 5/6 MS: 1 ChangeBinInt-
+#536	REDUCE cov: 14 ft: 26 corp: 8/35b lim: 6 exec/s: 0 rss: 49Mb L: 5/6 MS: 1 EraseBytes-
+#579	NEW    cov: 14 ft: 27 corp: 9/41b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 3 ChangeBinInt-EraseBytes-InsertByte-
+#642	REDUCE cov: 14 ft: 27 corp: 9/40b lim: 6 exec/s: 0 rss: 49Mb L: 5/6 MS: 3 ShuffleBytes-CopyPart-EraseBytes-
+#1374	NEW    cov: 14 ft: 29 corp: 10/46b lim: 11 exec/s: 0 rss: 49Mb L: 6/6 MS: 2 ChangeBit-CrossOver-
+#2987	NEW    cov: 14 ft: 30 corp: 11/52b lim: 25 exec/s: 0 rss: 49Mb L: 6/6 MS: 3 EraseBytes-ChangeBinInt-InsertByte-
+
+ === Uncaught Python exception: ===
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/fuzz_nights.py", line 34, in one_input
+    result = domain.nights(start, end)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/injected/src/stay/domain.py", line 123, in nights
+    return [first.isoformat()][1]
+           ~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+==788== ERROR: libFuzzer: fuzz target exited
+SUMMARY: libFuzzer: fuzz target exited
+MS: 2 InsertByte-ChangeBit-; base unit: 011df8f557c45cabe227d24d72dae69fbf2c1896
+0xd,0x2c,0x0,0x0,0x0,0xa9,
+\015,\000\000\000\251
+artifact_prefix='/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/out/injected/'; Test unit written to /mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/out/injected/crash-1b91252bacda736251fee95c6e1a5d6feec8ffcf
+Base64: DSwAAACp

@@ -1,0 +1,78 @@
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing injected/nights.py
+Converting
+Generating GOTO Program
+GOTO program creation time: 1.189s
+GOTO program processing time: 0.009s
+Starting Bounded Model Checking
+Symex completed in: 0.029s (175 assignments)
+Caching time: 0.001s (removed 8 assertions)
+Slicing time: 0.002s (removed 146 assignments)
+Generated 46 VCC(s), 8 remaining after simplification (21 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.002s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.007s
+Building error trace
+
+[Counterexample]
+
+
+State 2 file injected/nights.py line 9 column 0 thread 0
+----------------------------------------------------
+  n = 366 (00000000 00000000 00000000 00000000 00000000 00000000 00000001 01101110)
+
+State 10 file injected/nights.py line 5 column 15 function night_count thread 0
+----------------------------------------------------
+Violated property:
+  file injected/nights.py line 5 column 15 function night_count
+  uncaught exception: IndexError
+  !(c:@__ESBMC_exc_thrown && c:@__ESBMC_exc_typeid == 21)
+
+
+** Results:
+/home/runner/work/esbmc/esbmc/src/c2goto/library/python/list.c, function __ESBMC_list_size
+  PASSED       [__ESBMC_list_size.assertion.1]                      line 152  TypeError: object of this type has no len()
+  PASSED       [__ESBMC_list_size.object-out-of-bounds.1]           line 158  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_list_size.assertion.2]                      line 158  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_list_size.invalidated-dynamic-object.1]     line 158  dereference failure: invalidated dynamic object
+/home/runner/work/esbmc/esbmc/src/c2goto/library/python/list.c, function __ESBMC_tlist_create
+  PASSED       [__ESBMC_tlist_create.object-out-of-bounds.1]        line 805  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_create.assertion.1]                   line 805  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_create.invalidated-dynamic-object.1]  line 805  dereference failure: invalidated dynamic object
+  PASSED       [__ESBMC_tlist_create.object-out-of-bounds.2]        line 806  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_create.assertion.2]                   line 806  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_create.invalidated-dynamic-object.2]  line 806  dereference failure: invalidated dynamic object
+  PASSED       [__ESBMC_tlist_create.object-out-of-bounds.3]        line 807  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_create.assertion.3]                   line 807  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_create.invalidated-dynamic-object.3]  line 807  dereference failure: invalidated dynamic object
+  PASSED       [__ESBMC_tlist_create.object-out-of-bounds.4]        line 808  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_create.assertion.4]                   line 808  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_create.invalidated-dynamic-object.4]  line 808  dereference failure: invalidated dynamic object
+  PASSED       [__ESBMC_tlist_create.object-out-of-bounds.5]        line 809  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_create.assertion.5]                   line 809  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_create.invalidated-dynamic-object.5]  line 809  dereference failure: invalidated dynamic object
+  PASSED       [__ESBMC_tlist_create.object-out-of-bounds.6]        line 810  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_create.assertion.6]                   line 810  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_create.invalidated-dynamic-object.6]  line 810  dereference failure: invalidated dynamic object
+/home/runner/work/esbmc/esbmc/src/c2goto/library/python/list.c, function __ESBMC_tlist_push
+  PASSED       [__ESBMC_tlist_push.object-out-of-bounds.1]          line 862  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_push.assertion.1]                     line 862  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_push.invalidated-dynamic-object.1]    line 862  dereference failure: invalidated dynamic object
+  PASSED       [__ESBMC_tlist_push.object-out-of-bounds.2]          line 863  dereference failure: Access to object out of bounds
+  PASSED       [__ESBMC_tlist_push.assertion.2]                     line 863  dereference failure: Incorrect alignment when accessing data object
+  NOT CHECKED  [__ESBMC_tlist_push.invalidated-dynamic-object.2]    line 863  dereference failure: invalidated dynamic object
+injected/nights.py
+  NOT CHECKED  [global.assertion.1]                                 line   0  uncaught exception
+  NOT CHECKED  [global.assertion.2]                                 line  12  assertion total == n
+injected/nights.py, function night_count
+  NOT CHECKED  [night_count.assertion.1]                            line   2  assertion length > 0 && length <= 366
+  FAILED       [night_count.assertion.2]                            line   5  uncaught exception: IndexError
+
+** 1 of 32 properties failed, 19 passed, 12 not checked
+   (this mode stops at the first violation; use --multi-property for a verdict on every property)
+
+VERIFICATION FAILED
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit: 1

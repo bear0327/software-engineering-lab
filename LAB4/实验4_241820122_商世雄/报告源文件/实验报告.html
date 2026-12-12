@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>实验四：软件分析、测试与修复</title>
+<style>
+@page { size: A4; margin: 19mm 17mm 18mm 17mm; }
+html, body { background: #fff; }
+body { font-family: "SimSun", "宋体", serif; font-size: 11.5pt; line-height: 1.72; color: #111; }
+h1 { font-family: "SimHei", "黑体", sans-serif; font-size: 17pt; margin: 0 0 10pt; }
+h2 { font-family: "SimHei", "黑体", sans-serif; font-size: 13.5pt; margin: 18pt 0 7pt;
+      border-bottom: 1px solid #bbb; padding-bottom: 3pt; page-break-after: avoid; }
+h3 { font-family: "SimHei", "黑体", sans-serif; font-size: 12pt; margin: 13pt 0 5pt;
+      page-break-after: avoid; }
+p { margin: 5pt 0; text-align: justify; }
+ul, ol { margin: 5pt 0 5pt 18pt; padding: 0; }
+li { margin: 2.5pt 0; }
+table.grid { border-collapse: collapse; width: 100%; margin: 7pt 0 9pt; font-size: 10pt; }
+table.grid thead { display: table-header-group; }
+table.grid tr { page-break-inside: avoid; }
+table.grid th, table.grid td { border: 1px solid #999; padding: 3.5pt 5pt; vertical-align: top;
+                                text-align: left; }
+table.grid th { background: #f2f2f2; font-family: "SimHei", "黑体", sans-serif; font-weight: normal; }
+table.grid tr:nth-child(even) td { background: #fbfbfb; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt;
+        background: #f4f4f4; padding: 0 2pt; }
+pre { background: #f6f6f6; border: 1px solid #ddd; padding: 7pt 9pt; font-size: 9pt;
+       line-height: 1.5; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 9pt; }
+img { max-width: 92%; display: block; margin: 8pt auto 3pt; border: 1px solid #ccc; }
+em { font-style: normal; color: #333; }
+strong { font-family: "SimHei", "黑体", sans-serif; font-weight: normal; }
+blockquote { margin: 6pt 0; padding: 4pt 10pt; border-left: 3px solid #bbb; color: #333; }
+a { color: #111; text-decoration: none; word-break: break-all; }
+</style></head><body>
+<h1>实验四：软件分析、测试与修复</h1>
+<table class="grid">
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实验项目</td>
+<td>酒店预订系统（LAB3 桌面程序）</td>
+</tr>
+<tr>
+<td>姓名 / 学号</td>
+<td>商世雄 / 241820122</td>
+</tr>
+<tr>
+<td>提交日期</td>
+<td>2026-12-12</td>
+</tr>
+<tr>
+<td>分析对象</td>
+<td><code>project/src/stay/</code>，Python 3.12 + Tkinter + SQLite</td>
+</tr>
+</tbody>
+</table>
+<h2>一、软件分析</h2>
+<h3>1.1 工具选择与运行方式</h3>
+<p>实验指导书按语言给出的示例是 Cppcheck，但 Cppcheck 只分析 C/C++，无法用于本 Python 项目。指导书也允许“根据项目使用的语言选择静态分析工具”，因此本项目使用两个 Python 静态分析器（Pylint、Bandit）、一个形式化工具（ESBMC）和大语言模型，另用 Z3 补充验证库存守卫条件。</p>
+<p>被分析的代码有三个版本，均由脚本生成，避免手工改动造成口径不一致：</p>
+<table class="grid">
+<thead>
+<tr>
+<th>版本</th>
+<th>来源</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td>LAB3 提交源码，由 <code>analyze/baseline.py</code> 反向应用 <code>repairs.patch</code> 重建，已逐字节核对与提交版一致</td>
+<td>发现项目原有缺陷</td>
+</tr>
+<tr>
+<td>injected</td>
+<td>baseline 加 <code>analyze/inject.py</code> 植入的 P1、P2、P3</td>
+<td>检查工具能否发现已知缺陷</td>
+</tr>
+<tr>
+<td>fixed</td>
+<td><code>project/</code>，即修复后的代码</td>
+<td>确认缺陷消失且无新增</td>
+</tr>
+</tbody>
+</table>
+<p>三处植入缺陷（只存在于临时副本，不进入项目源码）：</p>
+<table class="grid">
+<thead>
+<tr>
+<th>编号</th>
+<th>位置</th>
+<th>植入内容</th>
+<th>类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td><code>domain.py::nights</code></td>
+<td>366 晚时返回 <code>[first.isoformat()][1]</code></td>
+<td>越界下标 CWE-129</td>
+</tr>
+<tr>
+<td>P2</td>
+<td><code>domain.py::money</code></td>
+<td>函数体引用未定义变量 <code>amount_in_cents</code></td>
+<td>未定义变量</td>
+</tr>
+<tr>
+<td>P3</td>
+<td><code>inventory.py::replace</code></td>
+<td>停售守卫由 <code>(?&lt;=0 OR sold_out=0)</code> 改为恒真的 <code>(?=?)</code></td>
+<td>业务规则被绕过</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 Pylint</h3>
+<p>运行方式：<code>python -m pylint --output-format=json --max-parents=7 --rcfile project/pyproject.toml stay</code>，对三种版本各跑一次，原始结果在 <code>analyze/Pylint/scan-*.json</code>。</p>
+<table class="grid">
+<thead>
+<tr>
+<th>版本</th>
+<th>报告数</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td>12</td>
+<td>全部是 <code>R0901 too-many-ancestors</code>（pages.py 11 条、widgets.py 1 条）</td>
+</tr>
+<tr>
+<td>injected</td>
+<td>15</td>
+<td>新增 <code>E0602 undefined-variable</code>、<code>W0613 unused-argument</code>、<code>E0643 potential-index-error</code></td>
+</tr>
+<tr>
+<td>fixed</td>
+<td>12</td>
+<td>与 baseline 相同</td>
+</tr>
+</tbody>
+</table>
+<p>植入缺陷 P1、P2 被正确报告，P3 没有报告（Pylint 不分析 SQL 语义）。<code>R0901</code> 是因为 Tkinter 的 <code>ttk.Frame</code> 自身带七个 mixin 基类：项目配置默认 <code>max-parents = 10</code> 以允许这种继承，本次分析用 <code>--max-parents=7</code> 覆盖，目的是让这类告警显式暴露、便于评估误报，而不是隐藏它；因此最终评分 9.92/10 而不是 10.00。</p>
+<h3>1.3 Bandit</h3>
+<p>运行方式：<code>python -m bandit -r project/src/stay -f json</code>，原始结果在 <code>analyze/Bandit/scan-*.json</code>。</p>
+<table class="grid">
+<thead>
+<tr>
+<th>版本</th>
+<th>报告数</th>
+<th>规则分布</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td>9</td>
+<td>B101×3、B608×4、B105×1、B107×1</td>
+</tr>
+<tr>
+<td>injected</td>
+<td>9</td>
+<td>与 baseline 完全相同</td>
+</tr>
+<tr>
+<td>fixed</td>
+<td>6</td>
+<td>B608×4、B105×1、B107×1</td>
+</tr>
+</tbody>
+</table>
+<p>Bandit 对三个植入缺陷<strong>一条都没有新增报告</strong>。它面向安全缺陷（注入、硬编码凭据、断言），不检查日期越界、未定义变量这类逻辑错误，这一结果符合它的定位。</p>
+<h3>1.4 ESBMC（形式化验证）</h3>
+<p>ESBMC 8.8.0（官方 <code>v8.8</code> Linux 版，运行于 WSL Ubuntu 24.04），命令 <code>esbmc &lt;model&gt;.py --unwind 3 --no-unwinding-assertions</code>，原始输出在 <code>analyze/ESBMC/raw/</code>。</p>
+<p>ESBMC 的 Python 前端只支持 Python 子集，本项目使用 sqlite3、tkinter、datetime、Decimal，无法整体导入。因此 <code>analyze/ESBMC/build_models.py</code> 从<strong>真实源码文本</strong>中提取三个纯计算函数建模（日期区间、金额格式、库存守卫），并复用同一份植入脚本生成植入版，模型不是手写的。</p>
+<table class="grid">
+<thead>
+<tr>
+<th>模型</th>
+<th>植入版</th>
+<th>修复版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nights</code></td>
+<td><strong>FAILED</strong>：<code>uncaught exception: IndexError</code></td>
+<td>26 项性质全部通过</td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td><strong>FAILED</strong>：反例 supply=1000, reserved=0, delta=1000, sold_out=1</td>
+<td>SUCCESSFUL</td>
+</tr>
+<tr>
+<td><code>money</code>（整数模型）</td>
+<td>前端报 <code>ERROR: Variable 'amount_in_cents' is not defined</code>，<strong>没有验证结论</strong></td>
+<td>SUCCESSFUL</td>
+</tr>
+<tr>
+<td><code>money_fstring</code>（原样 f-string）</td>
+<td>只给 <code>WARNING</code>，随后 <strong>VERIFICATION SUCCESSFUL</strong>，属漏报</td>
+<td>SUCCESSFUL</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 Z3 补充验证</h3>
+<p>库存守卫条件被翻译为整数约束后，检查“停售日期不得增加占用”：</p>
+<table class="grid">
+<thead>
+<tr>
+<th>版本</th>
+<th>nonnegative</th>
+<th>within_supply</th>
+<th>sold_out_not_increased</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td>unsat</td>
+<td>unsat</td>
+<td>unsat</td>
+</tr>
+<tr>
+<td>injected</td>
+<td>unsat</td>
+<td>unsat</td>
+<td><strong>sat</strong>（反例 supply=1, reserved=0, delta=1, sold_out=True）</td>
+</tr>
+<tr>
+<td>fixed</td>
+<td>unsat</td>
+<td>unsat</td>
+<td>unsat</td>
+</tr>
+</tbody>
+</table>
+<h3>1.6 大语言模型分析</h3>
+<p>使用 OpenCode 中的模型做两轮分析，两轮都保留提示词和原文：</p>
+<ol>
+<li><strong>盲审</strong>（<code>analyze/ChatGPT/blind-review/</code>）：把重建的 baseline 加植入缺陷后的 15 个源文件复制到独立目录，<strong>不含测试、回归记录和实验说明</strong>，交给一个全新会话，只告诉它“做缺陷分析，最多 5 个”，不提示存在植入缺陷。</li>
+<li><strong>有提示的审查</strong>（<code>analyze/ChatGPT/guided-review/</code>）：给出具体关注点（房型名查重、日历选中行、搜索上限、日期上限、批量写入与事务边界），允许查看修复前后代码。</li>
+</ol>
+<p>盲审结果：5 个候选<strong>全部确认为真实缺陷</strong>，没有误报；命中 2 个植入缺陷（P1、P2），<strong>漏掉 P3</strong>；另外发现 3 个项目原有缺陷（请求键重放、恢复残留文件、短号码脱敏不足）。漏报记录在 <code>analyze/ChatGPT/missed.json</code>，不混入 true/false positive。</p>
+<p>有提示的审查报告了 D1、D2、D3 三个原有缺陷，并自行提出 N1“批量修改只保存第一日”；N1 经事务回滚测试被否定，作为误报记录。</p>
+<h3>1.7 植入缺陷检出对照</h3>
+<table class="grid">
+<thead>
+<tr>
+<th>缺陷</th>
+<th>Pylint</th>
+<th>Bandit</th>
+<th>Z3</th>
+<th>ESBMC</th>
+<th>模型盲审</th>
+<th>模型有提示</th>
+<th>Atheris</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1 越界下标</td>
+<td>发现</td>
+<td>未发现</td>
+<td>不适用</td>
+<td>发现</td>
+<td>发现</td>
+<td>发现</td>
+<td>发现并复现</td>
+</tr>
+<tr>
+<td>P2 未定义变量</td>
+<td>发现</td>
+<td>未发现</td>
+<td>不适用</td>
+<td>无结论</td>
+<td>发现</td>
+<td>未纳入</td>
+<td>不适用</td>
+</tr>
+<tr>
+<td>P3 停售守卫失效</td>
+<td>未发现</td>
+<td>未发现</td>
+<td>发现</td>
+<td>发现</td>
+<td><strong>漏报</strong></td>
+<td>未纳入</td>
+<td>不适用</td>
+</tr>
+</tbody>
+</table>
+<h3>1.8 误报率与原因</h3>
+<p>以各工具在 baseline 上报告的总数为分母（只统计实际核查过的报告）：</p>
+<table class="grid">
+<thead>
+<tr>
+<th>工具</th>
+<th>报告数</th>
+<th>真实缺陷</th>
+<th>误报</th>
+<th>误报率</th>
+<th>主要原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pylint</td>
+<td>12</td>
+<td>0</td>
+<td>12</td>
+<td>100%</td>
+<td>Tkinter 多继承触发设计阈值告警，非缺陷</td>
+</tr>
+<tr>
+<td>Bandit</td>
+<td>9</td>
+<td>1（B101）</td>
+<td>8</td>
+<td>89%</td>
+<td>SQL 由固定片段拼接、参数全部绑定，B608 误判；空字符串被当作密码</td>
+</tr>
+<tr>
+<td>ESBMC</td>
+<td>4 个模型</td>
+<td>2 个缺陷结论（P1、P3）</td>
+<td>0</td>
+<td>0%</td>
+<td>对 f-string 未定义变量只警告，属漏报而非误报</td>
+</tr>
+<tr>
+<td>模型盲审</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+<td>0%</td>
+<td>候选少、要求给触发条件，抑制了猜测</td>
+</tr>
+</tbody>
+</table>
+<p>Bandit 的 8 条误报逐条记录在 <code>analyze/Bandit/false_positive.json</code>，例如 <code>audit.py:77</code> 的 SQL 只拼接 <code>"a.hotel_id=?"</code> 这类固定片段，用户数据全部通过 <code>?</code> 绑定；<code>catalog.py:57</code> 的 <code>token: str = ""</code> 表示“游客未登录”，不是密码。这也说明静态规则匹配无法区分“拼接的是常量还是用户输入”。</p>
+<h3>1.9 工具能力对比与推荐</h3>
+<ul>
+<li><strong>Pylint</strong>：对语法级、变量级错误最有效（P1、P2），且不产生噪音式的安全误报；适合作为提交前必跑项。</li>
+<li><strong>Bandit</strong>：只在“确实存在不安全写法”时有价值；本项目里真正有价值的一条是 <code>assert</code> 用于自检，<code>python -O</code> 会移除断言，属于真实可靠性问题，已修复。其余 8 条都是误报。</li>
+<li><strong>ESBMC</strong>：能给出反例、证明力最强，但需要把代码改写成它支持的子集，成本高；适合验证少量关键不变量（库存上下界、停售规则）。</li>
+<li><strong>Z3</strong>：适合把一条 SQL 守卫条件形式化，几分钟内可确认“是否可能被绕过”，比整项目建模更实际。</li>
+<li><strong>大模型</strong>：盲审在 15 个文件里找出 5 个真缺陷，效率高；但会漏（P3），也会把设计意图误判为缺陷（N1），必须用测试复核。</li>
+<li><strong>推荐组合</strong>：Pylint（每次提交）+ 针对关键不变量的 Z3/ESBMC（改动库存、金额逻辑时）+ 大模型盲审（阶段性复查）+ 测试复核所有结论。Bandit 可作为安全基线保留，但需要人工筛掉固定片段拼接的误报。</li>
+</ul>
+<h2>二、软件测试</h2>
+<p>环境：Windows 11、Python 3.12.10、SQLite 3.49.1、pytest 9.2.0、pytest-cov 7.1.0、Hypothesis 6.173.2、Atheris 3.1.0（WSL Ubuntu 24.04）。</p>
+<h3>2.1 单元测试与覆盖率</h3>
+<p>对象：<code>stay.domain.cents()</code>，把界面输入的金额字符串转换为整数分。选择它的原因是边界密集（0、负数、超过上限、超过两位小数、NaN、Infinity、空白、布尔值），且不依赖数据库。</p>
+<p>方法：<code>pytest</code> 参数化，共 17 条用例（7 条合法值 + 10 条非法值），并用 <code>--cov=stay.domain --cov-branch</code> 统计。</p>
+<table class="grid">
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用例数</td>
+<td>17</td>
+</tr>
+<tr>
+<td><code>cents</code> 语句覆盖</td>
+<td>9/9，100%</td>
+</tr>
+<tr>
+<td>预期/实际</td>
+<td>合法输入返回对应分数；非法输入统一抛 <code>BusinessError("INVALID_INPUT")</code>，全部符合</td>
+</tr>
+</tbody>
+</table>
+<p><code>domain.py</code> 整个文件的覆盖率是 57%，因为该文件还包含日期、时区、金额格式化等未被这组单元测试覆盖的函数；实验要求针对“一个子功能”达到 80% 或 10 条以上用例，这里两项都满足。</p>
+<h3>2.2 集成测试</h3>
+<p>策略：自底向上。每一层在上一步基础上加一个模块，检查新增的边界：</p>
+<table class="grid">
+<thead>
+<tr>
+<th>步骤</th>
+<th>加入的模块</th>
+<th>检查内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>domain + database + security</td>
+<td>登录会话从数据库解析，停用账号后不能登录</td>
+</tr>
+<tr>
+<td>2</td>
+<td>catalog + inventory</td>
+<td>酒店人员改价后，报价按夜读取新价格，总价 = 单价和 × 间数</td>
+</tr>
+<tr>
+<td>3</td>
+<td>booking + audit</td>
+<td>一次下单同时改变库存、订单和审计；重复键不重复扣房；库存不足时整笔回滚</td>
+</tr>
+<tr>
+<td>4</td>
+<td>reports + maintenance</td>
+<td>确认后计入统计；30 分钟后只过期待确认单；备份通过一致性检查</td>
+</tr>
+<tr>
+<td>5</td>
+<td>跨酒店权限</td>
+<td>另一家酒店的工作人员确认/改价被拒绝，库存与订单不变</td>
+</tr>
+</tbody>
+</table>
+<p>为验证助教补充的“一组集成测试至少包含 5 个模块”，测试用 <code>sys.setprofile</code> 记录实际执行的模块，而不是只靠注释声明：</p>
+<pre><code>assert {&quot;booking&quot;,&quot;audit&quot;,&quot;inventory&quot;,&quot;security&quot;,&quot;database&quot;,&quot;reports&quot;,&quot;maintenance&quot;} &lt;= seen
+</code></pre>
+<p>实测执行到 <strong>8 个生产模块</strong>（domain 另有 14 个函数被调用），覆盖率统计显示 11 个模块有代码被执行。6 条集成测试全部通过。</p>
+<h3>2.3 模糊测试</h3>
+<p>工具：Atheris 3.1.0（libFuzzer 的 Python 绑定），在 WSL 中运行，覆盖引导。测试目标 <code>stay.domain.nights()</code>，输入为日期区间或畸形字符串，判定标准是“不应抛出 <code>BusinessError</code> 以外的异常，且返回的晚数必须等于区间天数”。</p>
+<table class="grid">
+<thead>
+<tr>
+<th>阶段</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>植入版（含 P1）</td>
+<td>约 3000 次执行内崩溃，<code>IndexError: list index out of range</code>，退出码 77</td>
+</tr>
+<tr>
+<td>崩溃输入</td>
+<td>6 字节 <code>0d 2c 00 00 00 a9</code>，解码为 1900-01-01 → 1901-01-02，即 366 晚</td>
+</tr>
+<tr>
+<td>重放（植入版）</td>
+<td>再次崩溃，堆栈指向 <code>domain.py:123</code></td>
+</tr>
+<tr>
+<td>重放（修复版）</td>
+<td>正常返回 366 个住宿日</td>
+</tr>
+<tr>
+<td>修复版持续 45 秒</td>
+<td>344,667 次执行，无崩溃</td>
+</tr>
+</tbody>
+</table>
+<h3>2.4 持续集成</h3>
+<p>工作流文件为 <code>.github/workflows/ci.yml</code>（仓库根目录），完整内容如下，关键配置已注释：</p>
+<pre><code class="language-yaml">name: LAB4 Python CI
+on:
+  push:
+    branches: [main]              # 推送到 main 时触发
+    paths:
+      - 'LAB4/**'                 # 只在 LAB4 或工作流自身变化时触发
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'LAB4/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:              # 允许手动运行
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: Windows pytest
+    runs-on: windows-latest       # 与本地开发环境一致
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: LAB4/实验4_241820122_商世雄/project
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.txt pytest==9.2.0 pytest-cov==7.1.0
+      - name: Run all tests
+        run: python -m pytest -q --junitxml=ci-tests.xml
+      - name: Upload test results
+        if: always()              # 失败时也保留结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-pytest
+          path: LAB4/实验4_241820122_商世雄/project/ci-tests.xml
+          if-no-files-found: error
+</code></pre>
+<p>运行结果：提交 <code>1c68b9d</code> 触发第 2 次运行，全部步骤绿色通过，日志显示 <code>122 passed in 172.86s</code>，工作流总耗时 3 分 38 秒。运行记录：<a href="https://github.com/bear0327/software-engineering-lab/actions/runs/48944178718">https://github.com/bear0327/software-engineering-lab/actions/runs/48944178718</a>。</p>
+<p><img alt="GitHub Actions 运行结果：第 2 次运行全部步骤通过，日志显示 122 passed" src="../test/lab4-ci-summary.png"></p>
+<p><em>图 1　工作流运行摘要（提交 1c68b9d）</em></p>
+<p><img alt="Run all tests 步骤日志：122 passed in 172.86s" src="../test/lab4-ci-steps.png"></p>
+<p><em>图 2　测试步骤日志与其余步骤状态</em></p>
+<h2>三、缺陷修复</h2>
+<p>共修复 7 处，其中 6 处为功能缺陷、1 处为可靠性问题。每个修复都有“修复前失败、修复后通过”的对照记录。</p>
+<table class="grid">
+<thead>
+<tr>
+<th>#</th>
+<th>位置</th>
+<th>问题</th>
+<th>修复</th>
+<th>对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>catalog.py::update_room</code></td>
+<td>重名查重用原始字符串，写库时才 <code>strip</code>，导致带空格的重名绕过检查并以 <code>sqlite3.IntegrityError</code> 崩溃</td>
+<td>进入事务前先 <code>text(name, ...)</code> 规范化，再用同一值查重和写入</td>
+<td><code>test_duplicate_room_name_is_normalized</code>：修复前 IntegrityError，修复后 <code>CONFLICT</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>pages.py::CalendarPage</code></td>
+<td>编辑选中日期时从筛选框读取房型编号，筛选框未提交时会改到另一个房型</td>
+<td><code>apply()</code> 接收 <code>room_id</code>，编辑时传 <code>row["room_type_id"]</code>，批量时传筛选框</td>
+<td><code>test_calendar_edit_targets_the_selected_row</code>：修复前房型 1 价格仍为 29900，修复后为 11100 且房型 2 不变</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>inventory.py::search</code></td>
+<td>SQL 先 <code>LIMIT 200</code> 再判断可售，排序靠后的合格房型永远进不了结果</td>
+<td>去掉 SQL 上限，在业务过滤后累计到 200 条再停止</td>
+<td><code>test_search_limit_applies_after_availability_filter</code>：修复前返回空，修复后返回房型 3</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>pages.py</code> + <code>desktop.py</code></td>
+<td>业务拒绝的结果被缓存，页面复用同一请求键，条件变化后重试仍返回旧的拒绝</td>
+<td>新增 <code>forget_keys()</code>，<code>Desktop.invoke</code> 在 <code>BusinessError</code> 后清空；基础设施错误保留键以便安全重试</td>
+<td>盲审复现：入住前一天拒绝、当天同键仍拒绝；修复后当天成功</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>__main__.py::restore_to_new_file</code></td>
+<td>恢复校验失败后残留半成品数据库文件，同一路径无法再次恢复</td>
+<td>先写入同目录临时文件，校验通过后再原子发布；失败时临时文件随目录删除，目标路径不被占用</td>
+<td><code>test_rejected_restore_leaves_no_usable_file</code>：修复前文件残留，修复后不存在且可重试</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>domain.py</code> + <code>pages.py</code></td>
+<td>电话脱敏固定“前 3 + 后 4”，7 位号码会原样显示</td>
+<td>新增 <code>mask_phone()</code>：11 位及以上保持熟悉格式，较短号码只保留两端各 1/4</td>
+<td>订单详情用例：修复前 7 位号码可见 7 位，修复后最多可见 3 位</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>__main__.py::self_test</code></td>
+<td>自检用 <code>assert</code>，<code>python -O</code> 会移除断言，自检变成“必然通过”</td>
+<td>改为显式 <code>raise RuntimeError</code>，并让 <code>main()</code> 捕获后返回非零</td>
+<td>Bandit：修复前 3 条 B101，修复后 0 条</td>
+</tr>
+</tbody>
+</table>
+<p>修复后静态检查：Ruff 全部通过、格式检查通过；Pylint 按本次分析的 <code>max-parents=7</code> 口径为 9.92/10（仅剩 12 条 <code>R0901</code> 设计阈值告警，项目默认配置下为 10.00）；Bandit 从 9 条降到 6 条。回归测试：修复前 <code>3 failed, 1 passed</code>，修复后 <code>4 passed</code>；盲审缺陷测试修复前 <code>6 failed, 2 passed</code>，修复后 <code>8 passed</code>；全量套件 <strong>122 passed</strong>。</p>
+<h2>四、大模型使用过程与心得</h2>
+<ul>
+<li><strong>用法</strong>：先让模型做<strong>盲审</strong>（只给源码、不给测试和实验说明），再让它对有疑问的点给出触发条件；所有候选都必须用可复现的测试或工具输出确认，确认后才改代码。</li>
+<li><strong>有效的地方</strong>：盲审在 15 个文件里找出 5 个真缺陷，其中 3 个是原有缺陷（请求键重放、恢复残留文件、短号码脱敏），这几个用静态工具都没报出来。</li>
+<li><strong>失效的地方</strong>：盲审漏掉了植入的 P3（SQL 守卫被改坏），说明模型读代码时会跳过它认为“正常”的 SQL 片段；有提示的审查还把“循环内 UPDATE + 外层事务”误判为“只保存第一日”，被回滚测试否定。</li>
+<li><strong>心得</strong>：模型适合“提出假设”，不适合“下结论”。真正让结论站得住的是三类证据：可复现的失败测试、形式化工具的反例、以及修复前后的对照输出。报告里所有数字都来自 <code>analyze/</code> 和 <code>test/</code> 下的原始文件，没有估算值。</li>
+<li><strong>报告撰写</strong>：本报告的结构和初稿借助模型整理，但每个结论、数字和截图都由本人对照原始输出核对；无法复现的说法（例如“整个项目已通过形式化验证”）已删除。</li>
+</ul>
+<h2>五、结论与不足</h2>
+<ul>
+<li>三个植入缺陷中，P1 被 5 种手段中的 4 种发现，P2 被 2 种发现，P3 被 2 种发现但被模型盲审漏报。</li>
+<li>两个静态分析器的误报率都很高（Pylint 100%、Bandit 89%），但原因不同：Pylint 是设计阈值，Bandit 是规则无法区分常量拼接与用户输入。</li>
+<li>形式化工具给出的结论最强，但需要建模；本项目只验证了三个函数，不能声称“整个项目已被形式化验证”。</li>
+<li>集成测试用调用跟踪证明覆盖 8 个模块，而不是只写一句注释；这是对助教补充要求的直接回应。</li>
+<li>不足：ESBMC 对 f-string 未定义变量只警告，导致 P2 没有验证结论；模糊测试只覆盖了 <code>nights()</code> 一个函数；CI 只在 Windows 上运行，未做多平台矩阵。</li>
+</ul>
+</body></html>

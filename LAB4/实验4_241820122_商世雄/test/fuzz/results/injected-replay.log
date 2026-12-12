@@ -1,0 +1,41 @@
+INFO: Instrumenting stay
+INFO: Instrumenting stay.domain
+INFO: Instrumenting __future__
+INFO: Instrumenting hashlib
+INFO: Instrumenting _blake2
+WARNING: It looks like this module is imported by a custom loader. Atheris has experimental support for this. However, it may be incompatible with certain libraries. If you experience unusual errors or poor coverage collection, try atheris.instrument_all() instead, add enable_loader_override=False to instrument_imports(), or file an issue on GitHub.
+INFO: Instrumenting json
+INFO: Instrumenting json.decoder
+INFO: Instrumenting json.scanner
+INFO: Instrumenting json.encoder
+INFO: Instrumenting decimal
+INFO: Instrumenting numbers
+INFO: Instrumenting zoneinfo
+INFO: Instrumenting zoneinfo._tzpath
+INFO: Instrumenting sysconfig
+INFO: Instrumenting _sysconfigdata__x86_64-linux-gnu
+INFO: Instrumenting zoneinfo._common
+INFO: Instrumenting struct
+INFO: Instrumenting _struct
+INFO: Using built-in libfuzzer
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3094731601
+/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/fuzz_nights.py: Running 1 inputs 1 time(s) each.
+Running: /mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/out/injected/crash-1b91252bacda736251fee95c6e1a5d6feec8ffcf
+
+ === Uncaught Python exception: ===
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/fuzz_nights.py", line 34, in one_input
+    result = domain.nights(start, end)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/11690/AppData/Local/Temp/opencode/fuzz-work/injected/src/stay/domain.py", line 123, in nights
+    return [first.isoformat()][1]
+           ~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+==797== ERROR: libFuzzer: fuzz target exited
+SUMMARY: libFuzzer: fuzz target exited

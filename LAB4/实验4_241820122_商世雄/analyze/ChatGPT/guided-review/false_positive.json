@@ -1,0 +1,12 @@
+{
+  "1": {
+    "ID": "N1",
+    "CWE": null,
+    "name": "批量日历更新中途失败仍保留第一日",
+    "File": "src/stay/catalog.py",
+    "Line": 215,
+    "At": "connection.execute(...)",
+    "variant": "baseline",
+    "Judgment": "候选推测被撤回：整个循环共享 Database.transaction()，后一天报错时同一事务回滚。修复前后回滚对照均通过。"
+  }
+}

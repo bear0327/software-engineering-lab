@@ -1,0 +1,28 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "sqlite": "3.49.1",
+  "exit_codes": {
+    "regression-after": 0,
+    "unit": 0,
+    "integration": 0,
+    "suite": 0
+  },
+  "unit_function": {
+    "name": "cents",
+    "covered_lines": 9,
+    "num_statements": 9,
+    "percent_covered": 100.0,
+    "percent_covered_display": "100",
+    "missing_lines": 0,
+    "excluded_lines": 0,
+    "percent_statements_covered": 100.0,
+    "percent_statements_covered_display": "100",
+    "num_branches": 0,
+    "num_partial_branches": 0,
+    "covered_branches": 0,
+    "missing_branches": 0,
+    "percent_branches_covered": 100.0,
+    "percent_branches_covered_display": "100"
+  }
+}

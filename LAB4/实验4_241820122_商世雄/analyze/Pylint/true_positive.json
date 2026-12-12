@@ -1,0 +1,35 @@
+{
+  "1": {
+    "ID": "P2",
+    "CWE": "CWE-457",
+    "name": "E0602 undefined-variable",
+    "File": "src/stay/domain.py",
+    "Line": 106,
+    "At": "return f\"{amount_in_cents / 100:.2f}\"",
+    "variant": "injected",
+    "Evidence": "analyze/Pylint/scan-injected.json",
+    "Judgment": "The planted function body names amount_in_cents, which is not defined; calling it raises NameError."
+  },
+  "2": {
+    "ID": "P2",
+    "CWE": "CWE-563",
+    "name": "W0613 unused-argument",
+    "File": "src/stay/domain.py",
+    "Line": 105,
+    "At": "def money(value: int) -> str:",
+    "variant": "injected",
+    "Evidence": "analyze/Pylint/scan-injected.json",
+    "Judgment": "Same planted fault seen from the other side: the parameter is never read. Counted once as a defect, listed because it is a correct report."
+  },
+  "3": {
+    "ID": "P1",
+    "CWE": "CWE-129",
+    "name": "E0643 potential-index-error",
+    "File": "src/stay/domain.py",
+    "Line": 123,
+    "At": "return [first.isoformat()][1]",
+    "variant": "injected",
+    "Evidence": "analyze/Pylint/scan-injected.json; test/fuzz/results",
+    "Judgment": "A one-element list is indexed at 1. Atheris reproduces the IndexError (see fuzz results)."
+  }
+}

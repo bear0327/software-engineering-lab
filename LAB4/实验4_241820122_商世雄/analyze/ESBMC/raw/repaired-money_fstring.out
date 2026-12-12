@@ -1,0 +1,57 @@
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing repaired/money_fstring.py
+Converting
+Generating GOTO Program
+GOTO program creation time: 0.968s
+GOTO program processing time: 0.003s
+Starting Bounded Model Checking
+Unwinding loop 1 iteration 1   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 2153 column 3 function __python_float_to_fixed_str
+Unwinding loop 1 iteration 2   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 2153 column 3 function __python_float_to_fixed_str
+Unwinding loop 3 iteration 1   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 1869 column 3 function __python_emit_decimal
+Unwinding loop 3 iteration 2   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 1869 column 3 function __python_emit_decimal
+Not unwinding loop 3 iteration 3   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 1869 column 3 function __python_emit_decimal
+Unwinding loop 4 iteration 1   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 1857 column 3 function __python_emit_reversed
+Unwinding loop 4 iteration 2   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 1857 column 3 function __python_emit_reversed
+Not unwinding loop 4 iteration 3   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 1857 column 3 function __python_emit_reversed
+Unwinding loop 2 iteration 1   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 2176 column 5 function __python_float_to_fixed_str
+Unwinding loop 2 iteration 2   file /home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c line 2176 column 5 function __python_float_to_fixed_str
+Symex completed in: 0.009s (226 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.000s (removed 180 assignments)
+Generated 39 VCC(s), 17 remaining after simplification (46 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.008s
+BMC program time: 0.023s
+
+** Results:
+/home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c, function __python_emit_decimal
+  PASSED       [__python_emit_decimal.array-bounds-violated.1]             line 1871  array bounds violated: array `digits' lower bound
+  PASSED       [__python_emit_decimal.array-bounds-violated.2]             line 1871  array bounds violated: array `digits' upper bound
+/home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c, function __python_emit_reversed
+  PASSED       [__python_emit_reversed.assertion.1]                        line 1858  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [__python_emit_reversed.array-bounds-violated.1]            line 1858  dereference failure: array bounds violated
+  PASSED       [__python_emit_reversed.invalidated-dynamic-object.1]       line 1858  dereference failure: invalidated dynamic object
+/home/runner/work/esbmc/esbmc/src/c2goto/library/python/string.c, function __python_float_to_fixed_str
+  PASSED       [__python_float_to_fixed_str.division-by-zero.1]            line 2168  division by zero
+  PASSED       [__python_float_to_fixed_str.division-by-zero.2]            line 2169  division by zero
+  PASSED       [__python_float_to_fixed_str.assertion.1]                   line 2175  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [__python_float_to_fixed_str.array-bounds-violated.1]       line 2175  dereference failure: array bounds violated
+  PASSED       [__python_float_to_fixed_str.invalidated-dynamic-object.1]  line 2175  dereference failure: invalidated dynamic object
+  PASSED       [__python_float_to_fixed_str.assertion.2]                   line 2178  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [__python_float_to_fixed_str.array-bounds-violated.2]       line 2178  dereference failure: array bounds violated
+  PASSED       [__python_float_to_fixed_str.invalidated-dynamic-object.2]  line 2178  dereference failure: invalidated dynamic object
+  PASSED       [__python_float_to_fixed_str.division-by-zero.3]            line 2178  division by zero
+  PASSED       [__python_float_to_fixed_str.division-by-zero.4]            line 2179  division by zero
+  PASSED       [__python_float_to_fixed_str.assertion.3]                   line 2182  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [__python_float_to_fixed_str.array-bounds-violated.3]       line 2182  dereference failure: array bounds violated
+  PASSED       [__python_float_to_fixed_str.invalidated-dynamic-object.3]  line 2182  dereference failure: invalidated dynamic object
+
+** 0 of 18 properties failed, 18 passed
+WARNING: the unwinding bound cut a loop short while unwinding checks were disabled, so paths past the bound were assumed away rather than verified; this result holds only up to that bound
+
+VERIFICATION SUCCESSFUL
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit: 0

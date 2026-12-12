@@ -1,0 +1,13 @@
+{
+  "1": {
+    "ID": "B1",
+    "CWE": "CWE-703",
+    "name": "B101 assert_used",
+    "File": "src/stay/__main__.py",
+    "Line": "39, 42, 44",
+    "At": "assert ... inside self_test()",
+    "variant": "baseline",
+    "Evidence": "analyze/Bandit/scan-baseline.json (3 reports); scan-fixed.json (0 reports)",
+    "Judgment": "Real, low-severity weakness. python -O removes assert statements, so --self-test would print ok without checking idempotency, consistency or the backup. Replaced by explicit RuntimeError raises."
+  }
+}

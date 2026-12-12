@@ -1,0 +1,38 @@
+{
+  "tool": "Hypothesis",
+  "version": "6.173.2",
+  "command": "python test/run_fuzz.py",
+  "target": "project/src/stay/domain.py::nights",
+  "max_examples_per_search": 1000,
+  "injected_predicate_calls_including_shrinking": 98,
+  "fixed_predicate_calls": 1000,
+  "case": {
+    "start": "2000-01-01",
+    "end": "2001-01-01"
+  },
+  "expected": {
+    "result": "accepted",
+    "count": 366,
+    "first": "2000-01-01",
+    "last": "2000-12-31",
+    "consecutive": true
+  },
+  "injected_first": {
+    "result": "uncaught-exception",
+    "type": "IndexError",
+    "message": "list index out of range"
+  },
+  "injected_replay": {
+    "result": "uncaught-exception",
+    "type": "IndexError",
+    "message": "list index out of range"
+  },
+  "fixed_replay": {
+    "result": "accepted",
+    "count": 366,
+    "first": "2000-01-01",
+    "last": "2000-12-31",
+    "consecutive": true
+  },
+  "unexpected_on_fixed_search": null
+}

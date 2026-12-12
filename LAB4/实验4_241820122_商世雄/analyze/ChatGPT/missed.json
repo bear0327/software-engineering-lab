@@ -1,0 +1,34 @@
+{
+  "note": "Planted or known defects that the model did NOT report in the blind review. Not counted as true or false positives.",
+  "1": {
+    "ID": "P3",
+    "File": "src/stay/inventory.py",
+    "Line": 179,
+    "At": "planted SQL guard 'AND (?=?)' replacing 'AND (?<=0 OR sold_out=0)'",
+    "Why it matters": "A sold-out night can gain reservations. The model reviewed this exact file and reported five other issues.",
+    "Found instead by": [
+      "Z3 (proof-injected.json, sat)",
+      "ESBMC (raw/injected-stock.out)"
+    ]
+  },
+  "2": {
+    "ID": "D2",
+    "File": "src/stay/pages.py",
+    "Line": 483,
+    "At": "calendar edit read the room number from the filter box instead of the selected row",
+    "Why it matters": "Editing a calendar row could change a different room type.",
+    "Found instead by": [
+      "the guided review (analyze/ChatGPT/guided-review), then confirmed by test_calendar_edit_targets_the_selected_row"
+    ]
+  },
+  "3": {
+    "ID": "D1/D3",
+    "File": "src/stay/catalog.py:161, src/stay/inventory.py:133",
+    "At": "duplicate-name check before strip(); search cut at 200 rows before availability filtering",
+    "Why it matters": "Unhandled IntegrityError; sellable rooms hidden from a large hotel's search results.",
+    "Found instead by": [
+      "the guided review",
+      "regression tests"
+    ]
+  }
+}

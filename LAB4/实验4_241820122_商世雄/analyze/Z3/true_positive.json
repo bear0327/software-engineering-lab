@@ -1,0 +1,13 @@
+{
+  "1": {
+    "ID": "P3",
+    "CWE": null,
+    "name": "sold-out night can still gain reservations",
+    "File": "src/stay/inventory.py",
+    "Line": 175,
+    "At": "InventoryService.replace(): SQL guard",
+    "variant": "injected",
+    "Evidence": "analyze/Z3/proof-injected.json",
+    "Judgment": "sold_out_not_increased is satisfiable (sat) with a concrete model: supply=1, reserved=0, delta=1, sold_out=True. On the baseline and repaired code the same property is unsat."
+  }
+}

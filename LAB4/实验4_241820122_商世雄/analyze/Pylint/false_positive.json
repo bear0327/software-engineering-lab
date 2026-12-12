@@ -1,0 +1,11 @@
+{
+  "1": {
+    "CWE": null,
+    "name": "R0901 too-many-ancestors",
+    "File": "src/stay/pages.py",
+    "Line": "27 and 11 subclasses",
+    "At": "class Page(ttk.Frame):",
+    "variant": "baseline",
+    "Judgment": "12 reports in total (11 in pages.py, 1 in widgets.py), identical on baseline, planted and repaired code. They count Tkinter's own mixin base classes. No defect behind them; a design-threshold warning."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "1": {
+    "ID": "D1",
+    "CWE": "CWE-180",
+    "name": "房型名规范化晚于查重",
+    "File": "src/stay/catalog.py",
+    "Line": 161,
+    "At": "(room[\"hotel_id\"], name, room_id)",
+    "variant": "baseline",
+    "Evidence": "test/regression-before.txt；修复后对应测试通过"
+  },
+  "2": {
+    "ID": "D2",
+    "CWE": "CWE-682",
+    "name": "日历编辑写入筛选框房型而非选中行",
+    "File": "src/stay/pages.py",
+    "Line": 483,
+    "At": "positive_int(self.room.get(), \"房型编号\")",
+    "variant": "baseline",
+    "Evidence": "test/regression-before.txt；修复版核对两个房型的结果"
+  },
+  "3": {
+    "ID": "D3",
+    "CWE": null,
+    "name": "合格房型在库存筛选前被截断",
+    "File": "src/stay/inventory.py",
+    "Line": 133,
+    "At": "connection.execute(sql + \" ORDER BY h.id,r.id LIMIT 200\", args)",
+    "variant": "baseline",
+    "Evidence": "test/regression-before.txt；修复后对应测试通过"
+  },
+  "4": {
+    "ID": "P1",
+    "CWE": "CWE-129",
+    "name": "366 天分支访问单元素列表的无效索引",
+    "File": "src/stay/domain.py",
+    "Line": 123,
+    "At": "return [first.isoformat()][1]",
+    "variant": "injected",
+    "Evidence": "test/fuzz-result.json"
+  }
+}

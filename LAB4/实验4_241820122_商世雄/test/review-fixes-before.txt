@@ -1,0 +1,39 @@
+﻿code under test: shipped LAB4 code (3 earlier repairs only) + tests/test_lab4_review_fixes.py
+python -m pytest -q --tb=line tests/test_lab4_review_fixes.py
+
+FFFF.F.F                                                                 [100%]
+================================== FAILURES ===================================
+E   AssertionError: 联系人：测试顾客 / 123****4567
+    assert 7 <= (7 // 2)
+     +  where 7 = len('1234567')
+C:\Users\11690\AppData\Local\Temp\opencode\before-stage\tests\test_lab4_review_fixes.py:44: AssertionError: 联系人：测试顾客 / 123****4567
+E   AssertionError: 联系人：测试顾客 / 123****5678
+    assert 7 <= (8 // 2)
+     +  where 8 = len('12345678')
+C:\Users\11690\AppData\Local\Temp\opencode\before-stage\tests\test_lab4_review_fixes.py:44: AssertionError: 联系人：测试顾客 / 123****5678
+E   AssertionError: 联系人：测试顾客 / 123****6789
+    assert 7 <= (9 // 2)
+     +  where 9 = len('123456789')
+C:\Users\11690\AppData\Local\Temp\opencode\before-stage\tests\test_lab4_review_fixes.py:44: AssertionError: 联系人：测试顾客 / 123****6789
+E   AssertionError: 联系人：测试顾客 / 123****7890
+    assert 7 <= (10 // 2)
+     +  where 10 = len('1234567890')
+C:\Users\11690\AppData\Local\Temp\opencode\before-stage\tests\test_lab4_review_fixes.py:44: AssertionError: 联系人：测试顾客 / 123****7890
+E   AssertionError: assert not True
+     +  where True = exists()
+     +    where exists = WindowsPath('C:/Users/11690/AppData/Local/Temp/pytest-of-11690/pytest-11/test_rejected_restore_leaves_n0/restored.sqlite3').exists
+C:\Users\11690\AppData\Local\Temp\opencode\before-stage\tests\test_lab4_review_fixes.py:60: AssertionError: assert not True
+E   AssertionError: assert 'CONFIRMED' == 'CHECKED_IN'
+      
+      - CHECKED_IN
+      + CONFIRMED
+C:\Users\11690\AppData\Local\Temp\opencode\before-stage\tests\test_lab4_review_fixes.py:107: AssertionError: assert 'CONFIRMED' == 'CHECKED_IN'
+=========================== short test summary info ===========================
+FAILED tests/test_lab4_review_fixes.py::test_short_phone_numbers_are_mostly_hidden_in_order_detail[1234567]
+FAILED tests/test_lab4_review_fixes.py::test_short_phone_numbers_are_mostly_hidden_in_order_detail[12345678]
+FAILED tests/test_lab4_review_fixes.py::test_short_phone_numbers_are_mostly_hidden_in_order_detail[123456789]
+FAILED tests/test_lab4_review_fixes.py::test_short_phone_numbers_are_mostly_hidden_in_order_detail[1234567890]
+FAILED tests/test_lab4_review_fixes.py::test_rejected_restore_leaves_no_usable_file
+FAILED tests/test_lab4_review_fixes.py::test_checkin_retry_after_a_date_refusal_is_executed_again
+6 failed, 2 passed in 30.84s
+

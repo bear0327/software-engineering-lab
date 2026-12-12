@@ -1,0 +1,51 @@
+INFO: Instrumenting stay
+INFO: Instrumenting stay.domain
+INFO: Instrumenting __future__
+INFO: Instrumenting hashlib
+INFO: Instrumenting _blake2
+WARNING: It looks like this module is imported by a custom loader. Atheris has experimental support for this. However, it may be incompatible with certain libraries. If you experience unusual errors or poor coverage collection, try atheris.instrument_all() instead, add enable_loader_override=False to instrument_imports(), or file an issue on GitHub.
+INFO: Instrumenting json
+INFO: Instrumenting json.decoder
+INFO: Instrumenting json.scanner
+INFO: Instrumenting json.encoder
+INFO: Instrumenting decimal
+INFO: Instrumenting numbers
+INFO: Instrumenting zoneinfo
+INFO: Instrumenting zoneinfo._tzpath
+INFO: Instrumenting sysconfig
+INFO: Instrumenting _sysconfigdata__x86_64-linux-gnu
+INFO: Instrumenting zoneinfo._common
+INFO: Instrumenting struct
+INFO: Instrumenting _struct
+INFO: Using built-in libfuzzer
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 20261212
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 4 ft: 4 corp: 1/1b exec/s: 0 rss: 49Mb
+#8	NEW    cov: 9 ft: 10 corp: 2/3b lim: 4 exec/s: 0 rss: 49Mb L: 2/2 MS: 1 InsertByte-
+#85	REDUCE cov: 9 ft: 10 corp: 2/2b lim: 4 exec/s: 0 rss: 49Mb L: 1/1 MS: 2 ChangeByte-EraseBytes-
+#303	REDUCE cov: 13 ft: 15 corp: 3/7b lim: 6 exec/s: 0 rss: 49Mb L: 5/5 MS: 3 CrossOver-InsertByte-CopyPart-
+#337	NEW    cov: 13 ft: 17 corp: 4/13b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 ShuffleBytes-ChangeByte-CopyPart-CrossOver-
+#356	NEW    cov: 13 ft: 19 corp: 5/19b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 CrossOver-ChangeByte-ChangeBit-ShuffleBytes-
+#370	NEW    cov: 13 ft: 21 corp: 6/25b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 ChangeByte-ShuffleBytes-ChangeByte-CopyPart-
+#499	NEW    cov: 13 ft: 23 corp: 7/31b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 4 InsertByte-ChangeBinInt-ShuffleBytes-ChangeBinInt-
+#535	NEW    cov: 13 ft: 25 corp: 8/36b lim: 6 exec/s: 0 rss: 49Mb L: 5/6 MS: 1 ChangeBinInt-
+#536	REDUCE cov: 13 ft: 25 corp: 8/35b lim: 6 exec/s: 0 rss: 49Mb L: 5/6 MS: 1 EraseBytes-
+#579	NEW    cov: 13 ft: 26 corp: 9/41b lim: 6 exec/s: 0 rss: 49Mb L: 6/6 MS: 3 ChangeBinInt-EraseBytes-InsertByte-
+#642	REDUCE cov: 13 ft: 26 corp: 9/40b lim: 6 exec/s: 0 rss: 49Mb L: 5/6 MS: 3 ShuffleBytes-CopyPart-EraseBytes-
+#1374	NEW    cov: 13 ft: 28 corp: 10/46b lim: 11 exec/s: 0 rss: 49Mb L: 6/6 MS: 2 ChangeBit-CrossOver-
+#2987	NEW    cov: 13 ft: 29 corp: 11/52b lim: 25 exec/s: 0 rss: 49Mb L: 6/6 MS: 3 EraseBytes-ChangeBinInt-InsertByte-
+#6010	REDUCE cov: 13 ft: 29 corp: 11/51b lim: 53 exec/s: 0 rss: 49Mb L: 5/6 MS: 3 ChangeBinInt-ChangeByte-EraseBytes-
+#32768	pulse  cov: 13 ft: 29 corp: 11/51b lim: 317 exec/s: 6553 rss: 49Mb
+#42665	REDUCE cov: 13 ft: 29 corp: 11/50b lim: 413 exec/s: 7110 rss: 49Mb L: 5/6 MS: 5 ChangeBit-CopyPart-InsertByte-CopyPart-EraseBytes-
+#52193	REDUCE cov: 13 ft: 29 corp: 11/49b lim: 501 exec/s: 6524 rss: 49Mb L: 5/6 MS: 3 ChangeBinInt-EraseBytes-ChangeBit-
+#56487	REDUCE cov: 13 ft: 29 corp: 11/48b lim: 535 exec/s: 6276 rss: 49Mb L: 5/6 MS: 4 CopyPart-CrossOver-ChangeByte-EraseBytes-
+#65536	pulse  cov: 13 ft: 29 corp: 11/48b lim: 616 exec/s: 6553 rss: 49Mb
+#131072	pulse  cov: 13 ft: 29 corp: 11/48b lim: 1270 exec/s: 6553 rss: 49Mb
+#262144	pulse  cov: 13 ft: 29 corp: 11/48b lim: 2578 exec/s: 7281 rss: 49Mb
+#344667	DONE   cov: 13 ft: 29 corp: 11/48b lim: 3392 exec/s: 7492 rss: 49Mb
+Done 344667 runs in 46 second(s)

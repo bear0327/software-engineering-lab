@@ -1,0 +1,17 @@
+{
+  "tool_version": "5.5.0",
+  "source": "src/stay/inventory.py",
+  "line": 177,
+  "sql": "UPDATE room_day SET reserved=reserved+?,version=version+1 WHERE room_type_id=? AND stay_date=? AND reserved+? BETWEEN 0 AND supply AND (?<=0 OR sold_out=0)",
+  "properties": {
+    "nonnegative": {
+      "violation_satisfiability": "unsat"
+    },
+    "within_supply": {
+      "violation_satisfiability": "unsat"
+    },
+    "sold_out_not_increased": {
+      "violation_satisfiability": "unsat"
+    }
+  }
+}

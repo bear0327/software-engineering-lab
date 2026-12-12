@@ -1,0 +1,24 @@
+{
+  "1": {
+    "ID": "P1",
+    "CWE": "CWE-129",
+    "name": "uncaught exception: IndexError",
+    "File": "src/stay/domain.py",
+    "Line": 123,
+    "At": "return [first.isoformat()][1]",
+    "variant": "injected",
+    "Evidence": "analyze/ESBMC/raw/injected-nights.out",
+    "Judgment": "ESBMC 8.8 FAILED night_count.assertion.2 'uncaught exception: IndexError'. The same model of the repaired code passes all 26 properties."
+  },
+  "2": {
+    "ID": "P3",
+    "CWE": null,
+    "name": "reservation allowed on a sold-out night",
+    "File": "src/stay/inventory.py",
+    "Line": 175,
+    "At": "InventoryService.replace() guard",
+    "variant": "injected",
+    "Evidence": "analyze/ESBMC/raw/injected-stock.out",
+    "Judgment": "ESBMC found counterexample supply=1000, reserved=0, delta=1000, sold_out=1 violating 'sold_out == 0 || delta <= 0'. Repaired model: verification successful."
+  }
+}

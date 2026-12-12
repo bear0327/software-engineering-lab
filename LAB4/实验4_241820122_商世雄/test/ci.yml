@@ -1,0 +1,46 @@
+name: LAB4 Python CI
+
+# When the LAB4 source or workflow changes, run for pushes and PRs to main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'LAB4/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'LAB4/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Windows pytest
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: LAB4/实验4_241820122_商世雄/project
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.txt pytest==9.2.0 pytest-cov==7.1.0
+      # The full suite includes the isolated unit, real SQLite integration and regressions.
+      - name: Run all tests
+        run: python -m pytest -q --junitxml=ci-tests.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-pytest
+          path: LAB4/实验4_241820122_商世雄/project/ci-tests.xml
+          if-no-files-found: error
