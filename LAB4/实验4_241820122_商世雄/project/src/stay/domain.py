@@ -90,6 +90,15 @@ def phone(value: str) -> str:
     return result
 
 
+def mask_phone(value: str) -> str:
+    """Hide the middle of a phone number; short numbers must not be shown almost in full."""
+    size = len(value)
+    if size >= 11:
+        return f"{value[:3]}****{value[-4:]}"
+    edge = size // 4
+    return value[:edge] + "*" * (size - 2 * edge) + (value[-edge:] if edge else "")
+
+
 def cents(value: Any) -> int:
     try:
         amount = Decimal(str(value))

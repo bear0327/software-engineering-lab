@@ -17,6 +17,7 @@ from stay.domain import (
     cents,
     digest,
     instant,
+    mask_phone,
     money,
     positive_int,
     require,
@@ -61,6 +62,15 @@ class Page(ttk.Frame):
         fingerprint = digest(payload)
         return self.request_keys.setdefault(fingerprint, uuid.uuid4().hex)
 
+    def forget_keys(self):
+        """Drop reusable request keys after a business answer.
+
+        The service stores business results under their key. Reusing that key once the
+        stock, date or state may have changed would only replay the old refusal.
+        Keys are kept for infrastructure errors, where a retry must stay idempotent.
+        """
+        self.request_keys.clear()
+
 
 class SearchPage(Page):
     def __init__(self, desktop):
@@ -96,6 +106,10 @@ class SearchPage(Page):
         self.last_payload = None
         self.request_key = uuid.uuid4().hex
         self.refresh()
+
+    def forget_keys(self):
+        super().forget_keys()
+        self.last_payload = None
 
     def refresh(self):
         rows = self.app.pricing.search(
@@ -242,8 +256,7 @@ class OrdersPage(Page):
             f"{row['hotel_name']} / {row['room_name']}",
             f"状态：{STATUS_NAMES[Status(row['status'])]}，版本：{row['version']}",
             f"{row['check_in']}入住 → {row['check_out']}离店，{row['rooms']}间，{row['guests']}人",
-            f"联系人：{row['contact_name']} / "
-            f"{row['contact_phone'][:3]}****{row['contact_phone'][-4:]}",
+            f"联系人：{row['contact_name']} / {mask_phone(row['contact_phone'])}",
             f"总价：¥{money(row['total_cents'])}",
             "酒店确认截止："
             + instant(row["expires_at"])

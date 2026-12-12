@@ -16,8 +16,14 @@ def test_duplicate_room_name_is_normalized(app, sessions):
     rooms = app.catalog.list_rooms(token)
     first, second = rooms
     with pytest.raises(BusinessError) as error:
-        app.catalog.update_room(token, first["id"], f"  {second['name']}  ",
-                                first["capacity"], first["total_rooms"], first["version"])
+        app.catalog.update_room(
+            token,
+            first["id"],
+            f"  {second['name']}  ",
+            first["capacity"],
+            first["total_rooms"],
+            first["version"],
+        )
     assert error.value.code == "CONFLICT"
     assert app.catalog.list_rooms(token) == rooms
 
@@ -28,7 +34,10 @@ def test_calendar_edit_targets_the_selected_row(app, sessions):
     previous = app.catalog.calendar(token, 2, START, END)[0]
     assert selected["version"] == previous["version"]
     page = SimpleNamespace(
-        app=app, token=token, table=object(), selected=lambda _table: selected,
+        app=app,
+        token=token,
+        table=object(),
+        selected=lambda _table: selected,
         room=SimpleNamespace(get=lambda: "2"),  # Unsubmitted filter change after selecting room 1.
         form=lambda *_: {"supply": "5", "price": "111", "sales": "可售"},
         refresh=lambda: None,

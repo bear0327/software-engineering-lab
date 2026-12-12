@@ -9,6 +9,7 @@ import os
 import sqlite3
 import tempfile
 import uuid
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -36,12 +37,15 @@ def self_test() -> dict:
         command = BookingCommand(1, start, end, 1, 2, "运行检查", "13800138000", quote["quote_id"])
         key = uuid.uuid4().hex
         order = app.bookings.create(customer, command, key)
-        assert app.bookings.create(customer, command, key)["id"] == order["id"]
+        if app.bookings.create(customer, command, key)["id"] != order["id"]:
+            raise RuntimeError("相同请求标识重复提交产生了新订单")
         confirmed = app.bookings.transition(staff, order["id"], "confirm", 1, uuid.uuid4().hex)
         check = app.reports.diagnose(admin)
-        assert check["ok"]
+        if not check["ok"]:
+            raise RuntimeError("自检时数据一致性检查未通过")
         backup = app.jobs.backup(admin)
-        assert backup["diagnostics"]["ok"]
+        if not backup["diagnostics"]["ok"]:
+            raise RuntimeError("自检时备份校验未通过")
         return {
             "ok": True,
             "order_id": order["id"],
@@ -58,20 +62,28 @@ def restore_to_new_file(source: Path, destination: Path) -> dict:
     if not source.is_file() or destination.exists() or source == destination:
         raise ValueError("请选择已有备份和一个尚不存在的恢复目标，不覆盖正在使用的数据")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    original = sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)
-    target = sqlite3.connect(destination)
-    try:
-        original.backup(target)
-        target.row_factory = sqlite3.Row
-        if target.execute("PRAGMA user_version").fetchone()[0] != 1:
-            raise ValueError("不是支持的酒店系统备份版本")
-        result = ReportService.check_consistency(target)
-        if not result["ok"]:
-            raise ValueError("恢复后的数据一致性检查未通过")
-        return {"ok": True, "restored_to": str(destination), "diagnostics": result}
-    finally:
-        original.close()
-        target.close()
+    with tempfile.TemporaryDirectory(prefix=".stay-restore-", dir=destination.parent) as scratch:
+        staged = Path(scratch) / destination.name
+        with (
+            closing(sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)) as original,
+            closing(sqlite3.connect(staged)) as target,
+        ):
+            original.backup(target)
+            target.row_factory = sqlite3.Row
+            if target.execute("PRAGMA user_version").fetchone()[0] != 1:
+                raise ValueError("不是支持的酒店系统备份版本")
+            result = ReportService.check_consistency(target)
+            if not result["ok"]:
+                raise ValueError("恢复后的数据一致性检查未通过")
+        # Publish the closed, verified file atomically without replacing an existing target.
+        try:
+            if os.name == "nt":
+                staged.rename(destination)
+            else:
+                os.link(staged, destination)
+        except FileExistsError as error:
+            raise ValueError("恢复目标已存在，不覆盖正在使用的数据") from error
+    return {"ok": True, "restored_to": str(destination), "diagnostics": result}
 
 
 def main() -> int:
@@ -110,7 +122,7 @@ def main() -> int:
 
         Desktop(app).mainloop()
         return 0
-    except (BusinessError, OSError, ValueError, sqlite3.Error) as error:
+    except (BusinessError, OSError, RuntimeError, ValueError, sqlite3.Error) as error:
         logging.exception("Startup or verification failed")
         if os.sys.stderr is not None:
             print(str(error), file=os.sys.stderr)

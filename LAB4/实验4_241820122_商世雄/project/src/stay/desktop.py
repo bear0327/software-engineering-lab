@@ -90,6 +90,8 @@ class Desktop(tk.Tk):
         try:
             return action()
         except BusinessError as error:
+            if self.page is not None:
+                self.page.forget_keys()
             messagebox.showerror(
                 "操作未完成", f"{error.message}\n\n错误代码：{error.code}", parent=self
             )
