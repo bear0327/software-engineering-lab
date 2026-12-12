@@ -502,6 +502,7 @@ jobs:
           if-no-files-found: error
 </code></pre>
 <p>运行结果：提交 <code>1c68b9d</code> 触发第 2 次运行，全部步骤绿色通过，日志显示 <code>122 passed in 172.86s</code>，工作流总耗时 3 分 38 秒。运行记录：<a href="https://github.com/bear0327/software-engineering-lab/actions/runs/48944178718">https://github.com/bear0327/software-engineering-lab/actions/runs/48944178718</a>。</p>
+<p>补充说明：GitHub 运行器偶尔会出现 Tcl/Tk 安装不完整（缺少 <code>init.tcl</code>），此时 GUI 用例会明确标记为 skip，而不是把环境问题记成代码失败；本机和非异常运行中这些用例都实际执行并通过。</p>
 <p><img alt="GitHub Actions 运行结果：第 2 次运行全部步骤通过，日志显示 122 passed" src="../test/lab4-ci-summary.png"></p>
 <p><em>图 1　工作流运行摘要（提交 1c68b9d）</em></p>
 <p><img alt="Run all tests 步骤日志：122 passed in 172.86s" src="../test/lab4-ci-steps.png"></p>

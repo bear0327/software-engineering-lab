@@ -1,5 +1,7 @@
 """Exercise actual Tk widgets and page callbacks with isolated test data."""
 
+import tkinter as tk
+
 import pytest
 
 from stay.desktop import Desktop
@@ -19,8 +21,13 @@ from stay.pages import (
 
 @pytest.fixture
 def window(app):
-    desktop = Desktop(app, start_worker=False)
-    desktop.withdraw()
+    # A CI runner may ship Python without a readable Tcl/Tk (init.tcl missing). That is an
+    # environment limitation, not a product failure: skip the GUI cases explicitly.
+    try:
+        desktop = Desktop(app, start_worker=False)
+        desktop.withdraw()
+    except tk.TclError as error:
+        pytest.skip(f"Tk is not usable in this environment: {error}")
     yield desktop
     desktop.close()
 
