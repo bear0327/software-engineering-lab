@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage*
+*.py[cod]
+*.egg-info/
+*.sqlite3*
+*.zip
